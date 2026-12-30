@@ -102,7 +102,7 @@ def appliance_fields(values):
     return {
         vol.Required("name", description={"suggested_value": values.get("name")}): str,
         vol.Required("power", description={"suggested_value": values.get("power")}): (
-            selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor"))
+            selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor", device_class="power"))
         ),
         **settings(values),
     }
