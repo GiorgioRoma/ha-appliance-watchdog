@@ -1,30 +1,40 @@
-"""Status entity for each monitored appliance."""
-from homeassistant.components.sensor import SensorEntity
+"""Status and power entities for each monitored appliance."""
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
+from homeassistant.const import UnitOfPower
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
     for watchdog in entry.runtime_data:
-        async_add_entities([StatusSensor(watchdog)], config_subentry_id=watchdog.subentry_id)
+        async_add_entities(
+            [StatusSensor(watchdog), MonitoredPowerSensor(watchdog)],
+            config_subentry_id=watchdog.subentry_id,
+        )
 
 
-class StatusSensor(SensorEntity):
+class WatchdogSensor(SensorEntity):
     _attr_should_poll = False
-    _attr_icon = "mdi:power-plug"
 
     def __init__(self, watchdog):
         self.watchdog = watchdog
-        self._attr_name = f"{watchdog.title} Watchdog"
-        self._attr_unique_id = watchdog.identity
         self._attr_device_info = {
             "identifiers": {("appliance_watchdog", watchdog.identity)},
             "name": watchdog.title,
         }
 
     async def async_added_to_hass(self):
-        self.watchdog.sensor = self
+        self.watchdog.sensors.add(self)
 
     async def async_will_remove_from_hass(self):
-        self.watchdog.sensor = None
+        self.watchdog.sensors.discard(self)
+
+
+class StatusSensor(WatchdogSensor):
+    _attr_icon = "mdi:power-plug"
+
+    def __init__(self, watchdog):
+        super().__init__(watchdog)
+        self._attr_name = f"{watchdog.title} Watchdog"
+        self._attr_unique_id = watchdog.identity
 
     @property
     def native_value(self):
@@ -41,3 +51,27 @@ class StatusSensor(SensorEntity):
             "restore_pending": bool(memory.restore_at),
             "telemetry_alarm": self.watchdog.telemetry_alarm,
         }
+
+
+class MonitoredPowerSensor(WatchdogSensor):
+    _attr_has_entity_name = True
+    _attr_translation_key = "monitored_power"
+    _attr_device_class = SensorDeviceClass.POWER
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = UnitOfPower.WATT
+
+    def __init__(self, watchdog):
+        super().__init__(watchdog)
+        self._attr_unique_id = f"{watchdog.identity}_monitored_power"
+
+    @property
+    def available(self):
+        return self.watchdog.watts is not None
+
+    @property
+    def native_value(self):
+        return self.watchdog.watts
+
+    @property
+    def extra_state_attributes(self):
+        return {"source_entity": self.watchdog.settings["power"]}

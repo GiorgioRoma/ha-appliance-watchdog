@@ -36,6 +36,16 @@
       "maintenance": {
         "name": "Pausa per manutenzione"
       }
+    },
+    "sensor": {
+      "monitored_power": {
+        "name": "Potenza monitorata",
+        "state_attributes": {
+          "source_entity": {
+            "name": "Entità sorgente"
+          }
+        }
+      }
     }
   },
   "config_subentries": {

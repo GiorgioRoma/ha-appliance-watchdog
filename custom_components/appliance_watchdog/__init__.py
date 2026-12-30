@@ -75,7 +75,7 @@ class Watchdog:
         self.saved_memory = Memory()
         self.lock = asyncio.Lock()
         self.stopping = False
-        self.sensor = None
+        self.sensors = set()
         self.status = "starting"
         self.watts = None
         self.low_since = None
@@ -148,8 +148,8 @@ class Watchdog:
             try:
                 await self.check()
             finally:
-                if self.sensor is not None:
-                    self.sensor.async_write_ha_state()
+                for sensor in self.sensors:
+                    sensor.async_write_ha_state()
 
     async def check(self):
         now = utcnow().timestamp()

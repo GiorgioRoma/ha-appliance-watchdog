@@ -18,7 +18,7 @@ Aggiungi [https://github.com/GiorgioRoma/ha-appliance-watchdog](https://github.c
 
 Le configurazioni create prima della versione 0.2.0 continuano a funzionare come voci singole. Per ricrearne una sotto la voce centrale, rimuovi prima la relativa voce precedente con la presa accesa e il ripristino concluso. Il nuovo apparecchio parte in sola osservazione.
 
-Seleziona **Solo osservazione**. Controlla che l’entità Watchdog riporti i watt attesi durante i normali cicli del frigorifero.
+Seleziona **Solo osservazione**. Controlla che **Potenza monitorata** mostri i watt attesi durante i normali cicli del frigorifero. Nei dettagli del sensore trovi l’entità sorgente selezionata. Una misura assente, scaduta o con unità diversa da W o kW risulta indisponibile.
 
 Per ogni apparecchio scegli la presa, la potenza e il tempo di basso consumo adatti al suo ciclo normale.
 
