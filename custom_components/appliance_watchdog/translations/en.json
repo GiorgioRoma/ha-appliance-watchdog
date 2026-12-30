@@ -1,0 +1,48 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add an appliance",
+        "data": {
+          "name": "Name",
+          "outlet": "Outlet",
+          "power": "Power sensor",
+          "mode": "Mode",
+          "threshold": "Low-power threshold (W)",
+          "low_minutes": "Low-power duration before restart (minutes)",
+          "off_minutes": "Minimum time with outlet off (minutes)",
+          "alarm_minutes": "Time before missing telemetry alert (minutes)",
+          "max_attempts": "Maximum attempts per recovery counter",
+          "maintenance": "Maintenance pause (optional)",
+          "notify": "Notification targets"
+        },
+        "data_description": {
+          "maintenance": "Leave blank if you do not need a maintenance pause. To use it, create a Toggle helper under Devices & services → Helpers and select it here. Turn the helper on before switching off the outlet for cleaning or servicing, then turn it off when done. The watchdog pauses new interventions. A pending outlet restoration still completes."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This outlet is already monitored."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Watchdog settings",
+        "data": {
+          "mode": "Mode",
+          "threshold": "Low-power threshold (W)",
+          "low_minutes": "Low-power duration before restart (minutes)",
+          "off_minutes": "Minimum time with outlet off (minutes)",
+          "alarm_minutes": "Time before missing telemetry alert (minutes)",
+          "max_attempts": "Maximum attempts per recovery counter",
+          "maintenance": "Maintenance pause (optional)",
+          "notify": "Notification targets"
+        },
+        "data_description": {
+          "maintenance": "Leave blank if you do not need a maintenance pause. To use it, create a Toggle helper under Devices & services → Helpers and select it here. Turn the helper on before switching off the outlet for cleaning or servicing, then turn it off when done. The watchdog pauses new interventions. A pending outlet restoration still completes."
+        }
+      }
+    }
+  }
+}

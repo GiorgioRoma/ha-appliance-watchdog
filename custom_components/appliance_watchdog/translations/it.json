@@ -13,8 +13,11 @@
           "off_minutes": "Tempo minimo a presa spenta (minuti)",
           "alarm_minutes": "Tempo prima dell’avviso per telemetria assente (minuti)",
           "max_attempts": "Limite per riaccensioni e riavvii (contatori separati)",
-          "maintenance": "Interruttore di manutenzione",
+          "maintenance": "Pausa per manutenzione (facoltativa)",
           "notify": "Destinatari delle notifiche"
+        },
+        "data_description": {
+          "maintenance": "Lascia vuoto se non ti serve. Per usare la pausa, crea un helper Interruttore in Dispositivi e servizi → Helper e selezionalo qui. Accendilo prima di spegnere la presa per pulizia o manutenzione e spegnilo alla fine. Durante la pausa il watchdog non avvia nuovi interventi. Una riaccensione già programmata viene completata."
         }
       }
     },
@@ -33,8 +36,11 @@
           "off_minutes": "Tempo minimo a presa spenta (minuti)",
           "alarm_minutes": "Tempo prima dell’avviso per telemetria assente (minuti)",
           "max_attempts": "Limite per riaccensioni e riavvii (contatori separati)",
-          "maintenance": "Interruttore di manutenzione",
+          "maintenance": "Pausa per manutenzione (facoltativa)",
           "notify": "Destinatari delle notifiche"
+        },
+        "data_description": {
+          "maintenance": "Lascia vuoto se non ti serve. Per usare la pausa, crea un helper Interruttore in Dispositivi e servizi → Helper e selezionalo qui. Accendilo prima di spegnere la presa per pulizia o manutenzione e spegnilo alla fine. Durante la pausa il watchdog non avvia nuovi interventi. Una riaccensione già programmata viene completata."
         }
       }
     }
