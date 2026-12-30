@@ -1,0 +1,42 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Aggiungi un apparecchio",
+        "data": {
+          "name": "Nome",
+          "outlet": "Presa",
+          "power": "Sensore di potenza",
+          "mode": "Modalità",
+          "threshold": "Soglia di basso consumo (W)",
+          "low_minutes": "Basso consumo prima del riavvio (minuti)",
+          "off_minutes": "Tempo minimo a presa spenta (minuti)",
+          "alarm_minutes": "Tempo prima dell’avviso per telemetria assente (minuti)",
+          "max_attempts": "Limite per riaccensioni e riavvii (contatori separati)",
+          "maintenance": "Interruttore di manutenzione",
+          "notify": "Destinatari delle notifiche"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Questa presa è già monitorata."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Impostazioni del watchdog",
+        "data": {
+          "mode": "Modalità",
+          "threshold": "Soglia di basso consumo (W)",
+          "low_minutes": "Basso consumo prima del riavvio (minuti)",
+          "off_minutes": "Tempo minimo a presa spenta (minuti)",
+          "alarm_minutes": "Tempo prima dell’avviso per telemetria assente (minuti)",
+          "max_attempts": "Limite per riaccensioni e riavvii (contatori separati)",
+          "maintenance": "Interruttore di manutenzione",
+          "notify": "Destinatari delle notifiche"
+        }
+      }
+    }
+  }
+}
