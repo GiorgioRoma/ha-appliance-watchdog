@@ -1,6 +1,6 @@
 """Configure one watchdog per controlled outlet."""
 from homeassistant import config_entries
-from homeassistant.helpers import selector
+from homeassistant.helpers import entity_registry as er, selector
 import voluptuous as vol
 
 DOMAIN = "appliance_watchdog"
@@ -67,8 +67,21 @@ class WatchdogConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 
 class ApplianceFlow(config_entries.ConfigSubentryFlow):
+    def _generated_power_entities(self):
+        registry = er.async_get(self.hass)
+        return [
+            entity.entity_id
+            for entry in self.hass.config_entries.async_entries(DOMAIN)
+            for entity in er.async_entries_for_config_entry(registry, entry.entry_id)
+            if entity.translation_key == "monitored_power"
+        ]
+
     async def async_step_user(self, user_input=None):
-        if user_input is not None:
+        excluded = self._generated_power_entities()
+        errors = {}
+        if user_input is not None and user_input["power"] in excluded:
+            errors["power"] = "generated_power"
+        elif user_input is not None:
             outlet = user_input["outlet"]
             if any(
                 entry.data.get("outlet") == outlet
@@ -79,30 +92,39 @@ class ApplianceFlow(config_entries.ConfigSubentryFlow):
             return self.async_create_entry(
                 title=user_input["name"], data=user_input, unique_id=outlet
             )
-        return self.async_show_form(step_id="user", data_schema=vol.Schema({
-            vol.Required("outlet"): selector.EntitySelector(
-                selector.EntitySelectorConfig(domain="switch")
+        values = {**DEFAULTS, **(user_input or {})}
+        return self.async_show_form(step_id="user", errors=errors, data_schema=vol.Schema({
+            vol.Required("outlet", description={"suggested_value": values.get("outlet")}): (
+                selector.EntitySelector(selector.EntitySelectorConfig(domain="switch"))
             ),
-            **appliance_fields(DEFAULTS),
+            **appliance_fields(values, excluded),
         }))
 
     async def async_step_reconfigure(self, user_input=None):
         subentry = self._get_reconfigure_subentry()
-        if user_input is not None:
+        excluded = self._generated_power_entities()
+        errors = {}
+        if user_input is not None and user_input["power"] in excluded:
+            errors["power"] = "generated_power"
+        elif user_input is not None:
             data = {**subentry.data, "notify": [], **user_input}
             return self.async_update_and_abort(
                 self._get_entry(), subentry, title=data["name"], data=data
             )
-        return self.async_show_form(step_id="reconfigure", data_schema=vol.Schema(
-            appliance_fields({**DEFAULTS, **subentry.data})
+        values = {**DEFAULTS, **subentry.data, **(user_input or {})}
+        return self.async_show_form(step_id="reconfigure", errors=errors, data_schema=vol.Schema(
+            appliance_fields(values, excluded)
         ))
 
 
-def appliance_fields(values):
+def appliance_fields(values, excluded):
+    power = values.get("power")
     return {
         vol.Required("name", description={"suggested_value": values.get("name")}): str,
-        vol.Required("power", description={"suggested_value": values.get("power")}): (
-            selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor", device_class="power"))
+        vol.Required("power", description={"suggested_value": None if power in excluded else power}): (
+            selector.EntitySelector(selector.EntitySelectorConfig(
+                domain="sensor", device_class="power", exclude_entities=excluded
+            ))
         ),
         **settings(values),
     }

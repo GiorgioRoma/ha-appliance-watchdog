@@ -116,6 +116,9 @@
             "notify": "Notification targets"
           }
         }
+      },
+      "error": {
+        "generated_power": "Select the outlet’s power sensor."
       }
     }
   },

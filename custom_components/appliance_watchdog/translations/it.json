@@ -116,6 +116,9 @@
             "notify": "Destinatari delle notifiche"
           }
         }
+      },
+      "error": {
+        "generated_power": "Scegli il sensore di potenza della presa."
       }
     }
   },
