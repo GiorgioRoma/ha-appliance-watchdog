@@ -7,7 +7,8 @@
       }
     },
     "abort": {
-      "already_configured": "This outlet is already monitored."
+      "already_configured": "This outlet is already monitored.",
+      "manager_exists": "Appliance Watchdog is already set up. Open its page and choose Add appliance."
     }
   },
   "options": {
@@ -62,7 +63,13 @@
             "max_attempts": "Maximum attempts per recovery counter",
             "notify": "Notification targets"
           },
-          "description": "After setup, use the Maintenance pause switch created for this appliance."
+          "description": "After setup, use the Maintenance pause switch created for this appliance.",
+          "data_description": {
+            "outlet": "Select the switch that powers the appliance.",
+            "power": "Select the live power reading in W or kW.",
+            "mode": "Start in Observe only mode to check the readings.",
+            "notify": "Optional. Alerts also appear in Home Assistant notifications."
+          }
         },
         "reconfigure": {
           "title": "Configure appliance",
@@ -78,6 +85,15 @@
             "notify": "Notification targets"
           }
         }
+      }
+    }
+  },
+  "selector": {
+    "operating_mode": {
+      "options": {
+        "observe": "Observe only",
+        "restore": "Restore power to an off outlet",
+        "cycle": "Restore power and restart on low consumption"
       }
     }
   }

@@ -14,19 +14,24 @@ DEFAULTS = {
 def settings(values, *, external_maintenance=False):
     fields = {
         vol.Required("mode", default=values["mode"]): selector.SelectSelector(
-            selector.SelectSelectorConfig(options=[
-                {"value": "observe", "label": "Solo osservazione"},
-                {"value": "restore", "label": "Riaccendi presa spenta"},
-                {"value": "cycle", "label": "Riaccendi e riavvia per basso consumo"},
-            ])
+            selector.SelectSelectorConfig(
+                options=["observe", "restore", "cycle"],
+                translation_key="operating_mode",
+                mode=selector.SelectSelectorMode.LIST,
+            )
         )
     }
     for key, maximum in {
         "threshold": 10000, "low_minutes": 1440, "off_minutes": 60,
         "alarm_minutes": 1440, "max_attempts": 10,
     }.items():
-        fields[vol.Required(key, default=values[key])] = vol.All(
-            vol.Coerce(int), vol.Range(min=1, max=maximum)
+        unit = {"threshold": "W", "max_attempts": None}.get(key, "min")
+        fields[vol.Required(key, default=values[key])] = selector.NumberSelector(
+            selector.NumberSelectorConfig(
+                min=1, max=maximum, step=1,
+                mode=selector.NumberSelectorMode.BOX,
+                unit_of_measurement=unit,
+            )
         )
     if external_maintenance:
         fields[vol.Optional(
@@ -43,7 +48,8 @@ class WatchdogConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input=None):
         await self.async_set_unique_id("manager")
-        self._abort_if_unique_id_configured()
+        if any(entry.unique_id == "manager" for entry in self._async_current_entries()):
+            return self.async_abort(reason="manager_exists")
         if user_input is not None:
             return self.async_create_entry(title="Appliance Watchdog", data={})
         return self.async_show_form(step_id="user", data_schema=vol.Schema({}))

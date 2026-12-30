@@ -7,7 +7,8 @@
       }
     },
     "abort": {
-      "already_configured": "Questa presa è già monitorata."
+      "already_configured": "Questa presa è già monitorata.",
+      "manager_exists": "Appliance Watchdog è già configurato. Apri la sua pagina e scegli Aggiungi apparecchio."
     }
   },
   "options": {
@@ -62,7 +63,13 @@
             "max_attempts": "Limite per riaccensioni e riavvii (contatori separati)",
             "notify": "Destinatari delle notifiche"
           },
-          "description": "Dopo la configurazione troverai un interruttore Pausa per manutenzione tra le entità dell’apparecchio."
+          "description": "Dopo la configurazione troverai un interruttore Pausa per manutenzione tra le entità dell’apparecchio.",
+          "data_description": {
+            "outlet": "Scegli l’interruttore che alimenta l’apparecchio.",
+            "power": "Scegli la misurazione istantanea in W o kW.",
+            "mode": "Per il primo controllo, usa Solo osservazione.",
+            "notify": "Facoltativo. Gli avvisi compaiono anche nelle notifiche di Home Assistant."
+          }
         },
         "reconfigure": {
           "title": "Configura apparecchio",
@@ -78,6 +85,15 @@
             "notify": "Destinatari delle notifiche"
           }
         }
+      }
+    }
+  },
+  "selector": {
+    "operating_mode": {
+      "options": {
+        "observe": "Solo osservazione",
+        "restore": "Riaccendi presa spenta",
+        "cycle": "Riaccendi e riavvia per basso consumo"
       }
     }
   }
