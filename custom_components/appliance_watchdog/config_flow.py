@@ -42,24 +42,65 @@ class WatchdogConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     async def async_step_user(self, user_input=None):
+        await self.async_set_unique_id("manager")
+        self._abort_if_unique_id_configured()
         if user_input is not None:
-            await self.async_set_unique_id(user_input["outlet"])
-            self._abort_if_unique_id_configured()
-            return self.async_create_entry(title=user_input["name"], data=user_input)
-        return self.async_show_form(step_id="user", data_schema=vol.Schema({
-            vol.Required("name"): str,
-            vol.Required("outlet"): selector.EntitySelector(
-                selector.EntitySelectorConfig(domain="switch")
-            ),
-            vol.Required("power"): selector.EntitySelector(
-                selector.EntitySelectorConfig(domain="sensor")
-            ),
-            **settings(DEFAULTS),
-        }))
+            return self.async_create_entry(title="Appliance Watchdog", data={})
+        return self.async_show_form(step_id="user", data_schema=vol.Schema({}))
+
+    @classmethod
+    def async_get_supported_subentry_types(cls, config_entry):
+        return {} if "outlet" in config_entry.data else {"appliance": ApplianceFlow}
 
     @staticmethod
     def async_get_options_flow(config_entry):
         return WatchdogOptionsFlow()
+
+    @staticmethod
+    def async_supports_options_flow(config_entry):
+        return "outlet" in config_entry.data
+
+
+class ApplianceFlow(config_entries.ConfigSubentryFlow):
+    async def async_step_user(self, user_input=None):
+        if user_input is not None:
+            outlet = user_input["outlet"]
+            if any(
+                entry.data.get("outlet") == outlet
+                or any(sub.data.get("outlet") == outlet for sub in entry.subentries.values())
+                for entry in self.hass.config_entries.async_entries(DOMAIN)
+            ):
+                return self.async_abort(reason="already_configured")
+            return self.async_create_entry(
+                title=user_input["name"], data=user_input, unique_id=outlet
+            )
+        return self.async_show_form(step_id="user", data_schema=vol.Schema({
+            vol.Required("outlet"): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="switch")
+            ),
+            **appliance_fields(DEFAULTS),
+        }))
+
+    async def async_step_reconfigure(self, user_input=None):
+        subentry = self._get_reconfigure_subentry()
+        if user_input is not None:
+            data = {**subentry.data, "notify": [], **user_input}
+            return self.async_update_and_abort(
+                self._get_entry(), subentry, title=data["name"], data=data
+            )
+        return self.async_show_form(step_id="reconfigure", data_schema=vol.Schema(
+            appliance_fields({**DEFAULTS, **subentry.data})
+        ))
+
+
+def appliance_fields(values):
+    return {
+        vol.Required("name", description={"suggested_value": values.get("name")}): str,
+        vol.Required("power", description={"suggested_value": values.get("power")}): (
+            selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor"))
+        ),
+        **settings(values),
+    }
 
 
 class WatchdogOptionsFlow(config_entries.OptionsFlowWithReload):

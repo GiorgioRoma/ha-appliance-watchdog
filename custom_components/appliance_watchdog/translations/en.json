@@ -2,20 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Add an appliance",
-        "data": {
-          "name": "Name",
-          "outlet": "Outlet",
-          "power": "Power sensor",
-          "mode": "Mode",
-          "threshold": "Low-power threshold (W)",
-          "low_minutes": "Low-power duration before restart (minutes)",
-          "off_minutes": "Minimum time with outlet off (minutes)",
-          "alarm_minutes": "Time before missing telemetry alert (minutes)",
-          "max_attempts": "Maximum attempts per recovery counter",
-          "notify": "Notification targets"
-        },
-        "description": "After setup, use the Maintenance pause switch created for this appliance."
+        "title": "Appliance Watchdog",
+        "description": "Add Appliance Watchdog to manage all monitored appliances from its Devices & services page."
       }
     },
     "abort": {
@@ -46,6 +34,50 @@
     "switch": {
       "maintenance": {
         "name": "Maintenance pause"
+      }
+    }
+  },
+  "config_subentries": {
+    "appliance": {
+      "entry_type": "Appliance",
+      "initiate_flow": {
+        "user": "Add appliance",
+        "reconfigure": "Configure appliance"
+      },
+      "abort": {
+        "already_configured": "This outlet is already monitored."
+      },
+      "step": {
+        "user": {
+          "title": "Add an appliance",
+          "data": {
+            "name": "Name",
+            "outlet": "Outlet",
+            "power": "Power sensor",
+            "mode": "Mode",
+            "threshold": "Low-power threshold (W)",
+            "low_minutes": "Low-power duration before restart (minutes)",
+            "off_minutes": "Minimum time with outlet off (minutes)",
+            "alarm_minutes": "Time before missing telemetry alert (minutes)",
+            "max_attempts": "Maximum attempts per recovery counter",
+            "notify": "Notification targets"
+          },
+          "description": "After setup, use the Maintenance pause switch created for this appliance."
+        },
+        "reconfigure": {
+          "title": "Configure appliance",
+          "data": {
+            "name": "Name",
+            "power": "Power sensor",
+            "mode": "Mode",
+            "threshold": "Low-power threshold (W)",
+            "low_minutes": "Low-power duration before restart (minutes)",
+            "off_minutes": "Minimum time with outlet off (minutes)",
+            "alarm_minutes": "Time before missing telemetry alert (minutes)",
+            "max_attempts": "Maximum attempts per recovery counter",
+            "notify": "Notification targets"
+          }
+        }
       }
     }
   }

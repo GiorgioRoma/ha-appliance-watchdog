@@ -3,7 +3,8 @@ from homeassistant.components.switch import SwitchEntity
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    async_add_entities([MaintenanceSwitch(entry.runtime_data)])
+    for watchdog in entry.runtime_data:
+        async_add_entities([MaintenanceSwitch(watchdog)], config_subentry_id=watchdog.subentry_id)
 
 
 class MaintenanceSwitch(SwitchEntity):
@@ -14,11 +15,10 @@ class MaintenanceSwitch(SwitchEntity):
 
     def __init__(self, watchdog):
         self.watchdog = watchdog
-        entry = watchdog.entry
-        self._attr_unique_id = f"{entry.entry_id}_maintenance"
+        self._attr_unique_id = f"{watchdog.identity}_maintenance"
         self._attr_device_info = {
-            "identifiers": {("appliance_watchdog", entry.entry_id)},
-            "name": entry.title,
+            "identifiers": {("appliance_watchdog", watchdog.identity)},
+            "name": watchdog.title,
         }
 
     @property

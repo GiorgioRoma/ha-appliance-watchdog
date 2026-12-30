@@ -1,16 +1,22 @@
 # Appliance Watchdog
 
-Integrazione personalizzata per Home Assistant 2026.12. Ogni configurazione associa una presa a un sensore di potenza in W o kW. È possibile aggiungere più apparecchi, ciascuno con soglie, manutenzione, notifiche e contatori propri.
+Integrazione personalizzata per Home Assistant 2026.12. Una sola pagina gestisce più apparecchi. Ogni apparecchio associa una presa a un sensore di potenza in W o kW e ha soglie, manutenzione, notifiche e contatori propri.
 
 ## Installazione manuale
 
-Copia `custom_components/appliance_watchdog` in `/config/custom_components/`, riavvia Home Assistant e aggiungi **Appliance Watchdog** da **Impostazioni → Dispositivi e servizi → Aggiungi integrazione**. Ripeti per ogni apparecchio.
+Copia `custom_components/appliance_watchdog` in `/config/custom_components/`, riavvia Home Assistant e aggiungi **Appliance Watchdog** da **Impostazioni → Dispositivi e servizi → Aggiungi integrazione**.
 
 ## Installazione con HACS
 
 Aggiungi [https://github.com/GiorgioRoma/ha-appliance-watchdog](https://github.com/GiorgioRoma/ha-appliance-watchdog) ai repository personalizzati di HACS con categoria **Integrazione**. Installa **Appliance Watchdog**, riavvia Home Assistant e aggiungi l’integrazione da **Dispositivi e servizi**.
 
 ## Primo avvio
+
+1. In **Impostazioni → Dispositivi e servizi → Integrazioni**, aggiungi **Appliance Watchdog** una volta.
+2. Apri **Appliance Watchdog** e scegli **Aggiungi apparecchio**. Associa la presa e il sensore di potenza. Ripeti dalla stessa pagina per gli altri apparecchi.
+3. Dal menu del singolo apparecchio puoi configurare modalità, soglie e notifiche, oppure rimuoverlo. Prima di rimuoverlo verifica che la presa sia accesa e che il sensore riporti `restore_pending: false`.
+
+Le configurazioni create prima della versione 0.2.0 continuano a funzionare come voci singole. Per ricrearne una sotto la voce centrale, rimuovi prima la relativa voce precedente con la presa accesa e il ripristino concluso. Il nuovo apparecchio parte in sola osservazione.
 
 Seleziona **Solo osservazione**. Controlla che l’entità Watchdog riporti i watt attesi durante i normali cicli del frigorifero.
 

@@ -5,9 +5,9 @@
     "@GiorgioRoma"
   ],
   "config_flow": true,
-  "integration_type": "helper",
+  "integration_type": "service",
   "iot_class": "local_push",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "documentation": "https://github.com/GiorgioRoma/ha-appliance-watchdog#readme",
   "issue_tracker": "https://github.com/GiorgioRoma/ha-appliance-watchdog/issues"
 }

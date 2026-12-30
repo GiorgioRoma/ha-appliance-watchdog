@@ -18,37 +18,59 @@ from .logic import Memory, RETRY_SECONDS, VERIFY_SECONDS, decide
 _LOGGER = logging.getLogger(__name__)
 
 
+PLATFORMS = [Platform.SENSOR, Platform.SWITCH]
+
+
 async def async_setup_entry(hass, entry):
-    watchdog = Watchdog(hass, entry)
-    stored = await watchdog.store.async_load()
-    if stored:
-        watchdog.memory = Memory(**stored)
-        watchdog.saved_memory = replace(watchdog.memory)
-    entry.runtime_data = watchdog
-    await hass.config_entries.async_forward_entry_setups(entry, [Platform.SENSOR, Platform.SWITCH])
-    entry.async_on_unload(async_track_time_interval(hass, watchdog.tick, timedelta(seconds=15)))
-    entry.async_on_unload(async_track_state_change_event(
-        hass, watchdog.settings["power"], watchdog.power_changed
-    ))
+    if "outlet" in entry.data:
+        watchdogs = [Watchdog(hass, entry, entry.entry_id, entry.title, {**entry.data, **entry.options})]
+    else:
+        watchdogs = [
+            Watchdog(hass, entry, sub.subentry_id, sub.title, sub.data, sub.subentry_id)
+            for sub in entry.get_subentries_of_type("appliance")
+        ]
+        entry.async_on_unload(entry.add_update_listener(reload_manager))
+    entry.runtime_data = watchdogs
+    for watchdog in watchdogs:
+        stored = await watchdog.store.async_load()
+        if stored:
+            watchdog.memory = Memory(**stored)
+            watchdog.saved_memory = replace(watchdog.memory)
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    for watchdog in watchdogs:
+        entry.async_on_unload(
+            async_track_time_interval(hass, watchdog.tick, timedelta(seconds=15))
+        )
+        entry.async_on_unload(async_track_state_change_event(
+            hass, watchdog.settings["power"], watchdog.power_changed
+        ))
     return True
 
 
+async def reload_manager(hass, entry):
+    hass.config_entries.async_schedule_reload(entry.entry_id)
+
+
 async def async_unload_entry(hass, entry):
-    watchdog = entry.runtime_data
-    async with watchdog.lock:
-        watchdog.stopping = True
-    unloaded = await hass.config_entries.async_unload_platforms(entry, [Platform.SENSOR, Platform.SWITCH])
+    for watchdog in entry.runtime_data:
+        async with watchdog.lock:
+            watchdog.stopping = True
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if not unloaded:
-        watchdog.stopping = False
+        for watchdog in entry.runtime_data:
+            watchdog.stopping = False
     return unloaded
 
 
 class Watchdog:
-    def __init__(self, hass, entry):
+    def __init__(self, hass, entry, identity, title, settings, subentry_id=None):
         self.hass = hass
         self.entry = entry
-        self.settings = {**DEFAULTS, **entry.data, **entry.options}
-        self.store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
+        self.identity = identity
+        self.title = title
+        self.subentry_id = subentry_id
+        self.settings = {**DEFAULTS, **settings}
+        self.store = Store(hass, 1, f"{DOMAIN}.{identity}")
         self.memory = Memory()
         self.saved_memory = Memory()
         self.lock = asyncio.Lock()
@@ -96,19 +118,19 @@ class Watchdog:
 
     async def notice(self, key, message):
         persistent_notification.async_create(
-            self.hass, message, title=self.entry.title,
-            notification_id=f"{DOMAIN}_{self.entry.entry_id}_{key}",
+            self.hass, message, title=self.title,
+            notification_id=f"{DOMAIN}_{self.identity}_{key}",
         )
         targets = self.settings.get("notify")
         if targets:
             try:
                 async with asyncio.timeout(10):
                     await self.hass.services.async_call(
-                        "notify", "send_message", {"title": self.entry.title, "message": message},
+                        "notify", "send_message", {"title": self.title, "message": message},
                         target={"entity_id": targets}, blocking=True,
                     )
             except Exception:
-                _LOGGER.warning("Unable to deliver watchdog notification for %s", self.entry.title, exc_info=True)
+                _LOGGER.warning("Unable to deliver watchdog notification for %s", self.title, exc_info=True)
 
     async def command(self, action):
         try:
@@ -117,7 +139,7 @@ class Watchdog:
                     "switch", action, {"entity_id": self.settings["outlet"]}, blocking=True
                 )
         except Exception:
-            _LOGGER.warning("Outlet command %s failed for %s", action, self.entry.title, exc_info=True)
+            _LOGGER.warning("Outlet command %s failed for %s", action, self.title, exc_info=True)
 
     async def tick(self, _time):
         if self.stopping or self.lock.locked():

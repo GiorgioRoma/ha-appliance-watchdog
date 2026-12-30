@@ -3,7 +3,8 @@ from homeassistant.components.sensor import SensorEntity
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    async_add_entities([StatusSensor(entry.runtime_data)])
+    for watchdog in entry.runtime_data:
+        async_add_entities([StatusSensor(watchdog)], config_subentry_id=watchdog.subentry_id)
 
 
 class StatusSensor(SensorEntity):
@@ -12,11 +13,11 @@ class StatusSensor(SensorEntity):
 
     def __init__(self, watchdog):
         self.watchdog = watchdog
-        self._attr_name = f"{watchdog.entry.title} Watchdog"
-        self._attr_unique_id = watchdog.entry.entry_id
+        self._attr_name = f"{watchdog.title} Watchdog"
+        self._attr_unique_id = watchdog.identity
         self._attr_device_info = {
-            "identifiers": {("appliance_watchdog", watchdog.entry.entry_id)},
-            "name": watchdog.entry.title,
+            "identifiers": {("appliance_watchdog", watchdog.identity)},
+            "name": watchdog.title,
         }
 
     async def async_added_to_hass(self):
