@@ -25,14 +25,13 @@ def settings(values, *, external_maintenance=False):
         "threshold": 10000, "low_minutes": 1440, "off_minutes": 60,
         "alarm_minutes": 1440, "max_attempts": 10,
     }.items():
-        unit = {"threshold": "W", "max_attempts": None}.get(key, "min")
-        fields[vol.Required(key, default=values[key])] = selector.NumberSelector(
-            selector.NumberSelectorConfig(
-                min=1, max=maximum, step=1,
-                mode=selector.NumberSelectorMode.BOX,
-                unit_of_measurement=unit,
-            )
+        config = selector.NumberSelectorConfig(
+            min=1, max=maximum, step=1,
+            mode=selector.NumberSelectorMode.BOX,
         )
+        if key != "max_attempts":
+            config["unit_of_measurement"] = "W" if key == "threshold" else "min"
+        fields[vol.Required(key, default=values[key])] = selector.NumberSelector(config)
     if external_maintenance:
         fields[vol.Optional(
             "maintenance", description={"suggested_value": values["maintenance"]}
