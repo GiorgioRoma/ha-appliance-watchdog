@@ -11,7 +11,7 @@ DEFAULTS = {
 }
 
 
-def settings(values):
+def settings(values, *, external_maintenance=False):
     fields = {
         vol.Required("mode", default=values["mode"]): selector.SelectSelector(
             selector.SelectSelectorConfig(options=[
@@ -28,9 +28,10 @@ def settings(values):
         fields[vol.Required(key, default=values[key])] = vol.All(
             vol.Coerce(int), vol.Range(min=1, max=maximum)
         )
-    fields[vol.Optional("maintenance", description={"suggested_value": values.get("maintenance")})] = (
-        selector.EntitySelector(selector.EntitySelectorConfig(domain="input_boolean"))
-    )
+    if external_maintenance:
+        fields[vol.Optional(
+            "maintenance", description={"suggested_value": values["maintenance"]}
+        )] = selector.EntitySelector(selector.EntitySelectorConfig(domain="input_boolean"))
     fields[vol.Optional("notify", description={"suggested_value": values.get("notify", [])})] = (
         selector.EntitySelector(selector.EntitySelectorConfig(domain="notify", multiple=True))
     )
@@ -67,6 +68,7 @@ class WatchdogOptionsFlow(config_entries.OptionsFlowWithReload):
             return self.async_create_entry(title="", data={
                 "maintenance": "", "notify": [], **user_input,
             })
+        values = {**DEFAULTS, **self.config_entry.data, **self.config_entry.options}
         return self.async_show_form(step_id="init", data_schema=vol.Schema(
-            settings({**DEFAULTS, **self.config_entry.data, **self.config_entry.options})
+            settings(values, external_maintenance=bool(values.get("maintenance")))
         ))

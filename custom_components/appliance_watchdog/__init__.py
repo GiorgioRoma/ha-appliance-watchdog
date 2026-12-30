@@ -25,7 +25,7 @@ async def async_setup_entry(hass, entry):
         watchdog.memory = Memory(**stored)
         watchdog.saved_memory = replace(watchdog.memory)
     entry.runtime_data = watchdog
-    await hass.config_entries.async_forward_entry_setups(entry, [Platform.SENSOR])
+    await hass.config_entries.async_forward_entry_setups(entry, [Platform.SENSOR, Platform.SWITCH])
     entry.async_on_unload(async_track_time_interval(hass, watchdog.tick, timedelta(seconds=15)))
     entry.async_on_unload(async_track_state_change_event(
         hass, watchdog.settings["power"], watchdog.power_changed
@@ -37,7 +37,7 @@ async def async_unload_entry(hass, entry):
     watchdog = entry.runtime_data
     async with watchdog.lock:
         watchdog.stopping = True
-    unloaded = await hass.config_entries.async_unload_platforms(entry, [Platform.SENSOR])
+    unloaded = await hass.config_entries.async_unload_platforms(entry, [Platform.SENSOR, Platform.SWITCH])
     if not unloaded:
         watchdog.stopping = False
     return unloaded
@@ -138,7 +138,9 @@ class Watchdog:
         off_for = now - state.last_changed.timestamp() if outlet == "off" else 0
         self.watts = self.read_power(now, state.last_changed.timestamp() if outlet == "on" else 0)
         maintenance_id = settings.get("maintenance")
-        maintenance = bool(maintenance_id and not self.hass.states.is_state(maintenance_id, "off"))
+        maintenance = memory.paused or bool(
+            maintenance_id and not self.hass.states.is_state(maintenance_id, "off")
+        )
         active_power = self.watts is not None and self.watts > settings["threshold"]
         if outlet != "on" or self.watts is None or active_power or maintenance:
             self.low_since = None

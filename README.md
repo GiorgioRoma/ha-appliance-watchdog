@@ -26,13 +26,13 @@ La conferma di ripartenza richiede una lettura recente, aggiornata dopo la riacc
 
 ## Pausa per manutenzione
 
-Puoi lasciare vuoto questo campo. Serve se vuoi togliere corrente di proposito, ad esempio per pulire o sbrinare un frigorifero, senza che il watchdog provi a riaccendere la presa.
+L’integrazione crea un interruttore **Pausa per manutenzione** per ogni apparecchio. Lo trovi tra le sue entità in Home Assistant e puoi aggiungerlo alla dashboard.
 
-1. In Home Assistant apri **Impostazioni → Dispositivi e servizi → Helper → Crea helper → Interruttore**. Chiamalo, ad esempio, «Manutenzione frigorifero». Puoi anche riutilizzare un interruttore di manutenzione già esistente.
-2. In **Appliance Watchdog → Configura**, seleziona l’helper nel campo **Pausa per manutenzione (facoltativa)**.
-3. Prima di togliere corrente, verifica che **Ripristino in sospeso** (`restore_pending`) sia falso e accendi l’helper. A lavoro finito, ripristina la corrente e spegni l’helper.
+Accendilo prima di togliere corrente di proposito, ad esempio per pulire o sbrinare un frigorifero. Controlla prima che il sensore Watchdog riporti `restore_pending: false`. Dopo aver ripristinato la corrente, spegni la pausa.
 
-L’helper comanda la pausa del watchdog. La presa si comanda separatamente. Una riaccensione già programmata viene completata anche se attivi la pausa.
+La pausa sospende i nuovi interventi. Una riaccensione già programmata viene completata. Lo stato della pausa viene conservato al riavvio di Home Assistant.
+
+Se una versione precedente usava già un helper esterno, la pausa si attiva quando è acceso uno dei due interruttori. Puoi scollegare l’helper dalle opzioni per usare soltanto quello dell’integrazione.
 
 ## Test locali
 

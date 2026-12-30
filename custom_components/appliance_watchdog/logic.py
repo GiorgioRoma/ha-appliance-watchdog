@@ -12,6 +12,7 @@ class Memory:
     verify_until: float = 0
     on_attempts: int = 0
     cycles: int = 0
+    paused: bool = False
 
 
 def decide(memory, *, now, outlet, low_for, off_for, mode, maintenance,

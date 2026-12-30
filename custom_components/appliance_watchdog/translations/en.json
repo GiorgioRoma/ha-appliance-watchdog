@@ -13,12 +13,9 @@
           "off_minutes": "Minimum time with outlet off (minutes)",
           "alarm_minutes": "Time before missing telemetry alert (minutes)",
           "max_attempts": "Maximum attempts per recovery counter",
-          "maintenance": "Maintenance pause (optional)",
           "notify": "Notification targets"
         },
-        "data_description": {
-          "maintenance": "Leave blank if you do not need a maintenance pause. To use it, create a Toggle helper under Devices & services → Helpers and select it here. Turn the helper on before switching off the outlet for cleaning or servicing, then turn it off when done. The watchdog pauses new interventions. A pending outlet restoration still completes."
-        }
+        "description": "After setup, use the Maintenance pause switch created for this appliance."
       }
     },
     "abort": {
@@ -36,12 +33,19 @@
           "off_minutes": "Minimum time with outlet off (minutes)",
           "alarm_minutes": "Time before missing telemetry alert (minutes)",
           "max_attempts": "Maximum attempts per recovery counter",
-          "maintenance": "Maintenance pause (optional)",
+          "maintenance": "Existing external maintenance helper",
           "notify": "Notification targets"
         },
         "data_description": {
-          "maintenance": "Leave blank if you do not need a maintenance pause. To use it, create a Toggle helper under Devices & services → Helpers and select it here. Turn the helper on before switching off the outlet for cleaning or servicing, then turn it off when done. The watchdog pauses new interventions. A pending outlet restoration still completes."
+          "maintenance": "You can clear this helper and use the Maintenance pause switch created by the watchdog."
         }
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "maintenance": {
+        "name": "Maintenance pause"
       }
     }
   }

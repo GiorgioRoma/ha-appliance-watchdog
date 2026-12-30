@@ -14,6 +14,10 @@ class StatusSensor(SensorEntity):
         self.watchdog = watchdog
         self._attr_name = f"{watchdog.entry.title} Watchdog"
         self._attr_unique_id = watchdog.entry.entry_id
+        self._attr_device_info = {
+            "identifiers": {("appliance_watchdog", watchdog.entry.entry_id)},
+            "name": watchdog.entry.title,
+        }
 
     async def async_added_to_hass(self):
         self.watchdog.sensor = self
