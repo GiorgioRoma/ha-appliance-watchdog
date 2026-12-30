@@ -45,6 +45,27 @@
             "name": "Source entity"
           }
         }
+      },
+      "watchdog_status": {
+        "name": "Watchdog",
+        "state_attributes": {
+          "source_entity": {
+            "name": "Source entity"
+          },
+          "power_status": {
+            "name": "Reading status",
+            "state": {
+              "waiting_for_sample": "Waiting for a reading",
+              "source_not_found": "Source not found",
+              "source_unavailable": "Source unavailable",
+              "waiting_after_power_on": "Waiting for a reading after power-on",
+              "stale_sample": "Stale reading",
+              "invalid_sample": "Invalid reading",
+              "unsupported_unit": "Unsupported unit",
+              "valid": "Valid reading"
+            }
+          }
+        }
       }
     }
   },

@@ -78,6 +78,7 @@ class Watchdog:
         self.sensors = set()
         self.status = "starting"
         self.watts = None
+        self.power_status = "waiting_for_sample"
         self.low_since = None
         self.bad_since = None
         self.telemetry_alarm = False
@@ -86,25 +87,31 @@ class Watchdog:
     def read_power(self, now, since=0):
         sample = self.hass.states.get(self.settings["power"])
         if sample is None:
-            return None
+            return None, "source_not_found"
+        if sample.state in ("unknown", "unavailable"):
+            return None, "source_unavailable"
         reported = sample.last_reported.timestamp()
-        if reported < since or now - reported >= 120:
-            return None
+        if reported < since:
+            return None, "waiting_after_power_on"
+        if now - reported >= 120:
+            return None, "stale_sample"
         try:
             value = float(sample.state)
         except (ValueError, TypeError):
-            return None
+            return None, "invalid_sample"
         unit = sample.attributes.get("unit_of_measurement")
         if unit == "kW":
             value *= 1000
         elif unit != "W":
-            return None
-        return value if isfinite(value) and value >= 0 else None
+            return None, "unsupported_unit"
+        if not isfinite(value) or value < 0:
+            return None, "invalid_sample"
+        return value, "valid"
 
     @callback
     def power_changed(self, event):
         now = utcnow().timestamp()
-        power = self.read_power(now)
+        power, _ = self.read_power(now)
         if power is None or power > self.settings["threshold"]:
             self.low_since = None
 
@@ -158,7 +165,9 @@ class Watchdog:
         state = self.hass.states.get(settings["outlet"])
         outlet = state.state if state else "unknown"
         off_for = now - state.last_changed.timestamp() if outlet == "off" else 0
-        self.watts = self.read_power(now, state.last_changed.timestamp() if outlet == "on" else 0)
+        self.watts, self.power_status = self.read_power(
+            now, state.last_changed.timestamp() if outlet == "on" else 0
+        )
         maintenance_id = settings.get("maintenance")
         maintenance = memory.paused or bool(
             maintenance_id and not self.hass.states.is_state(maintenance_id, "off")

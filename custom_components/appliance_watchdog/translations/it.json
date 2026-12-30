@@ -45,6 +45,27 @@
             "name": "Entità sorgente"
           }
         }
+      },
+      "watchdog_status": {
+        "name": "Watchdog",
+        "state_attributes": {
+          "source_entity": {
+            "name": "Entità sorgente"
+          },
+          "power_status": {
+            "name": "Stato della lettura",
+            "state": {
+              "waiting_for_sample": "In attesa di una lettura",
+              "source_not_found": "Sorgente non trovata",
+              "source_unavailable": "Sorgente non disponibile",
+              "waiting_after_power_on": "In attesa di una lettura dopo la riaccensione",
+              "stale_sample": "Lettura scaduta",
+              "invalid_sample": "Lettura non valida",
+              "unsupported_unit": "Unità di misura non supportata",
+              "valid": "Lettura valida"
+            }
+          }
+        }
       }
     }
   },

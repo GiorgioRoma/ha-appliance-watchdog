@@ -30,6 +30,7 @@ class WatchdogSensor(SensorEntity):
 
 class StatusSensor(WatchdogSensor):
     _attr_icon = "mdi:power-plug"
+    _attr_translation_key = "watchdog_status"
 
     def __init__(self, watchdog):
         super().__init__(watchdog)
@@ -45,6 +46,8 @@ class StatusSensor(WatchdogSensor):
         memory = self.watchdog.memory
         return {
             "power_w": self.watchdog.watts,
+            "source_entity": self.watchdog.settings["power"],
+            "power_status": self.watchdog.power_status,
             "mode": self.watchdog.settings["mode"],
             "power_cycles": memory.cycles,
             "restore_attempts": memory.on_attempts,
